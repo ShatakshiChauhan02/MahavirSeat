@@ -144,3 +144,36 @@ if (form) {
     window.open('https://wa.me/919927662233?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   });
 }
+
+// Image zoom lightbox for outlet cover photos
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxCaption = document.getElementById('lightboxCaption');
+if (lightbox && lightboxImg) {
+  const closeBox = () => {
+    lightbox.classList.remove('open');
+    setTimeout(() => {
+      lightbox.hidden = true;
+      lightboxImg.src = '';
+    }, 180);
+  };
+  document.querySelectorAll('[data-zoom-img]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      const img = el.querySelector('img');
+      lightboxImg.src = el.getAttribute('href') || (img ? img.src : '');
+      lightboxImg.alt = img ? img.alt : '';
+      if (lightboxCaption) lightboxCaption.textContent = el.dataset.caption || '';
+      lightbox.hidden = false;
+      requestAnimationFrame(() => lightbox.classList.add('open'));
+    });
+  });
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox || e.target === lightboxImg || e.target.closest('.lightbox-close')) {
+      closeBox();
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !lightbox.hidden) closeBox();
+  });
+}
