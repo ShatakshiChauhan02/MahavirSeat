@@ -16,6 +16,97 @@ if (menuButton && nav) {
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
+// Hero interactive image slider
+const heroSlider = document.getElementById('heroSlider');
+const heroSlides = document.getElementById('heroSlides');
+if (heroSlider && heroSlides) {
+  const slides = Array.from(heroSlides.querySelectorAll('.hero-slide'));
+  const dotsWrap = document.getElementById('heroDots');
+  const captionEl = document.getElementById('heroSlideCaption');
+  const subEl = document.getElementById('heroSlideSub');
+  const progressBar = document.getElementById('heroProgressBar');
+  const prevBtn = heroSlider.querySelector('.slider-prev');
+  const nextBtn = heroSlider.querySelector('.slider-next');
+  let index = 0;
+  let timer = null;
+  let startX = 0;
+  let dragging = false;
+
+  if (dotsWrap) {
+    dotsWrap.innerHTML = slides.map((_, i) =>
+      `<button type="button" class="slider-dot${i === 0 ? ' active' : ''}" aria-label="Show image ${i + 1} of ${slides.length}"></button>`
+    ).join('');
+  }
+  const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.slider-dot')) : [];
+
+  function resetProgress() {
+    if (!progressBar) return;
+    progressBar.style.animation = 'none';
+    void progressBar.offsetWidth;
+    progressBar.style.animation = 'sliderProgress 4.5s linear forwards';
+  }
+
+  function go(nextIdx) {
+    index = (nextIdx + slides.length) % slides.length;
+    heroSlides.style.transform = `translateX(-${index * 100}%)`;
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
+    dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    if (captionEl && slides[index].dataset.label) {
+      captionEl.textContent = slides[index].dataset.label;
+    }
+    if (subEl && slides[index].dataset.sub) {
+      subEl.textContent = slides[index].dataset.sub;
+    }
+    resetProgress();
+  }
+
+  function startAuto() {
+    stopAuto();
+    resetProgress();
+    timer = setInterval(() => go(index + 1), 4500);
+  }
+  function stopAuto() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (progressBar) progressBar.style.animation = 'none';
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', () => { go(index - 1); startAuto(); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { go(index + 1); startAuto(); });
+  dots.forEach((d, i) => d.addEventListener('click', () => { go(i); startAuto(); }));
+
+  heroSlider.addEventListener('mouseenter', stopAuto);
+  heroSlider.addEventListener('mouseleave', startAuto);
+
+  // Touch & mouse swipe support
+  heroSlider.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    stopAuto();
+  }, { passive: true });
+  heroSlider.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].clientX - startX;
+    if (Math.abs(diff) > 36) go(diff < 0 ? index + 1 : index - 1);
+    startAuto();
+  }, { passive: true });
+
+  heroSlider.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    startX = e.clientX;
+    stopAuto();
+  });
+  window.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    const diff = e.clientX - startX;
+    if (Math.abs(diff) > 40) go(diff < 0 ? index + 1 : index - 1);
+    startAuto();
+  });
+
+  go(0);
+  startAuto();
+}
+
+// Previous work gallery filter
 const grid = document.getElementById('workGrid');
 if (grid) {
   fetch('assets/work-gallery.json').then(r => r.json()).then(groups => {
@@ -39,6 +130,7 @@ if (grid) {
   });
 }
 
+// Contact form WhatsApp builder
 const form = document.querySelector('[data-whatsapp-form]');
 if (form) {
   form.addEventListener('submit', e => {
