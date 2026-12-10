@@ -221,6 +221,7 @@ button { font: inherit; }
 .hero h1 em,
 .section-head h2 em,
 .intro h2 em,
+.unified-head h2 em,
 .catalogue-copy h2 em,
 .map-copy h3 em,
 .contact-band h2 em {
@@ -583,6 +584,7 @@ button { font: inherit; }
 }
 .intro h2,
 .section-head h2,
+.unified-head h2,
 .catalogue-copy h2,
 .contact-band h2 {
   font: 800 clamp(38px, 4.3vw, 58px)/1.06 var(--serif);
@@ -801,17 +803,6 @@ button { font: inherit; }
 }
 .unified-head {
   margin-top: 18px;
-  align-items: end;
-}
-.unified-summary .intro-text {
-  margin: 0 0 18px;
-  font-size: 16px;
-}
-.unified-links {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
 }
 
 .unified-bento {
@@ -1720,7 +1711,7 @@ button { font: inherit; }
 
   .section-pad { padding: 68px 5%; }
   .intro-grid, .catalogue, .content-grid { grid-template-columns: 1fr; gap: 25px; }
-  .intro h2, .section-head h2, .catalogue-copy h2, .contact-band h2 { font-size: clamp(32px, 8.5vw, 44px); }
+  .intro h2, .section-head h2, .unified-head h2, .catalogue-copy h2, .contact-band h2 { font-size: clamp(32px, 8.5vw, 44px); }
   .intro-text { font-size: 15px; }
   .unified-showcase { padding-top: 56px; padding-bottom: 56px; }
   .unified-bento { margin-top: 26px; gap: 12px; }
